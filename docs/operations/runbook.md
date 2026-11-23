@@ -7,7 +7,7 @@
 | `GET /health` | Process up |
 | `GET /ready` | Bitcoin RPC reachable (orchestrator does not broadcast). Does not check ASM or Postgres |
 
-Full deployment and configuration reference for infra: [`docs/external/backend-deployment-guide.md`](../external/backend-deployment-guide.md).
+Components and env vars for infra: [`docs/external/backend-deployment-guide.md`](../external/backend-deployment-guide.md).
 
 ## Environment
 

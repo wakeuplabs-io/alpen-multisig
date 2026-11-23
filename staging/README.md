@@ -85,7 +85,7 @@ curl -X POST "http://<ec2-ip>:3001/faucet" \
 
 `docker-compose.yml` expects an external Postgres: copy `staging/.env.example` to `staging/.env` (git-ignored) and set `DATABASE_URL`. For a fully self-contained stack with a bundled Postgres container, use `docker-compose.local.yml` instead.
 
-See [`docs/external/backend-deployment-guide.md`](../docs/external/backend-deployment-guide.md) for the full deployment reference.
+See [`docs/external/backend-deployment-guide.md`](../docs/external/backend-deployment-guide.md) for the components and environment variables needed outside staging.
 
 ## Security note
 
