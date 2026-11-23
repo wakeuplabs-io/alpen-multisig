@@ -19,6 +19,7 @@ This directory contains client-facing deliverables for the Strata Multisig appli
 |----------|-------------|---------------|
 | [Architecture Overview](./architecture-overview.md) | System design, components, and data flow | Proposal §Technical Approach |
 | [API Reference](./api-reference.md) | Backend API endpoints and authentication | Backend PRD §3-§4 |
+| [Backend Deployment Guide](./backend-deployment-guide.md) | Dependencies, configuration, test environment, production deployment and operations for the orchestrator backend | Backend PRD §3 |
 | [Protocol Research and Integration Assessment](./research-assessment.md) | Protocol integration, update types, and technical assessment | Proposal §Deliverables |
 | [Proposal Lifecycle States](./proposal-lifecycle-states.md) | Every proposal and broadcast state, what each means, and when the Send button appears | Issue #432 |
 

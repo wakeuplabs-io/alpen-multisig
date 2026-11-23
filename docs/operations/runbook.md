@@ -5,7 +5,9 @@
 | Endpoint | Meaning |
 |----------|---------|
 | `GET /health` | Process up |
-| `GET /ready` | Bitcoin RPC reachable (orchestrator does not broadcast) |
+| `GET /ready` | Bitcoin RPC reachable (orchestrator does not broadcast). Does not check ASM or Postgres |
+
+Full deployment and configuration reference for infra: [`docs/external/backend-deployment-guide.md`](../external/backend-deployment-guide.md).
 
 ## Environment
 
@@ -14,6 +16,11 @@
 | `ORCHESTRATOR_PROFILE=production` | Prod | Requires `DATABASE_URL` |
 | `DATABASE_URL` | Prod | Postgres for durable proposals |
 | `STRATA_ADMIN_STATE_RPC_URL` | Yes | ASM runner JSON-RPC |
+| `SERVER_HOST` / `SERVER_PORT` | No | Defaults `127.0.0.1` / `3000`; use `0.0.0.0` in containers |
+| `BITCOIN_NETWORK` | Yes | `bitcoin` / `testnet` / `signet` / `regtest` (default `regtest`) |
+| `PROPOSAL_EXPIRY_DAYS` | No | Off-chain proposal expiry; default `7` |
+| `AUTH_CHALLENGE_TTL_MS` | No | Sign-in challenge lifetime; default `120000` (2 min) |
+| `RUST_LOG` | No | Log filter; default `info` |
 | `AUTH_SESSION_TTL_MS` | No | Bearer session lifetime from sign-in; default `86400000` (24 h, #582) |
 | `BITCOIN_RPC_*` | Yes | `/ready`, activation heights, and deciding which commit + reveal pair was mined. The node **must run with `-txindex=1`**: without it the orchestrator cannot tell which of several pairs was mined first, and takes the tracked pair's `reveal_confirmed` report unchecked (#605). The orchestrator logs an error at startup when the index is missing, and a warning while it is still syncing. |
 

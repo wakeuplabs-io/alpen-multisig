@@ -56,25 +56,16 @@ Liveness probe. Returns 200 if the service is running.
 
 **GET** `/ready`
 
-Readiness probe. Returns 200 if the service can reach required external dependencies (ASM RPC, Bitcoin RPC).
+Readiness probe. Returns 200 if the Bitcoin Core RPC answers. It does not check the ASM runner or Postgres (Postgres is verified at startup).
 
 **Response:**
 ```json
 {
-  "status": "ready",
-  "asm_rpc": "connected",
-  "bitcoin_rpc": "connected"
+  "status": "ready"
 }
 ```
 
-**Error Response (503):**
-```json
-{
-  "status": "not_ready",
-  "asm_rpc": "disconnected",
-  "bitcoin_rpc": "connected"
-}
-```
+**Error Response:** `503 Service Unavailable` with an empty body when Bitcoin RPC is unreachable.
 
 ---
 
@@ -444,9 +435,10 @@ The API does not currently enforce rate limiting. However, clients should implem
 
 ## Cross-Origin Resource Sharing (CORS)
 
-The API supports CORS for browser-based clients. Allowed origins can be configured via environment variables.
+CORS is open (any origin) because the client is a desktop application; access control is enforced by the bearer session, not by origin. Allowed origins are not configurable.
 
 ## Related Documents
 
 - [Architecture Overview](./architecture-overview.md) — System design and component boundaries
 - [Setup Guide](./setup-guide.md) — Installation and configuration
+- [Backend Deployment Guide](./backend-deployment-guide.md) — Deploying and operating the orchestrator

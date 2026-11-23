@@ -69,7 +69,7 @@ Each authority is an independent multisig with its own signer set, threshold, an
 | Method | Path | Purpose |
 |--------|------|---------|
 | `GET` | `/health` | Liveness check |
-| `GET` | `/ready` | Readiness (ASM + Bitcoin RPC reachability) |
+| `GET` | `/ready` | Readiness (Bitcoin RPC reachability) |
 | `GET` | `/proposals` | List proposals (authority-scoped, optional status filter) |
 | `POST` | `/proposals` | Create proposal (`seq_no` + `action_payload`) |
 | `GET` | `/proposals/:action_id` | Get proposal details + quorum status |

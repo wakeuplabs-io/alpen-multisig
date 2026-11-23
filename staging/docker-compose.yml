@@ -89,11 +89,11 @@ services:
     environment:
       SERVER_HOST: "0.0.0.0"
       SERVER_PORT: "3000"
-      BITCOIN_RPC_URL: http://18.209.229.98:18443
+      BITCOIN_RPC_URL: http://bitcoin:18443
       BITCOIN_RPC_USER: user
       BITCOIN_RPC_PASS: password
-      STRATA_ADMIN_STATE_RPC_URL: http://18.209.229.98:8080
-      DATABASE_URL: "postgresql://neondb_owner:npg_HuMb6SVQxW7s@ep-proud-star-aqpu1w7v-pooler.c-8.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+      STRATA_ADMIN_STATE_RPC_URL: http://asm:8080
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in staging/.env (see staging/.env.example)}
       AUTH_SESSION_TTL_MS: "86400000"
       PROPOSAL_EXPIRY_DAYS: "1"
       BITCOIN_NETWORK: regtest

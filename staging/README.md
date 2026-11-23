@@ -29,7 +29,7 @@ sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
 
 ```bash
 # Clone and move into the repo
-git clone <repo-url> alpen-multisig
+git clone --recurse-submodules <repo-url> alpen-multisig
 cd alpen-multisig
 
 # Build and start all services (first build takes ~10 min)
@@ -80,6 +80,12 @@ curl -X POST "http://<ec2-ip>:3001/faucet" \
 ```
 
 > The faucet also mines 1 block to confirm the transaction.
+
+## Database
+
+`docker-compose.yml` expects an external Postgres: copy `staging/.env.example` to `staging/.env` (git-ignored) and set `DATABASE_URL`. For a fully self-contained stack with a bundled Postgres container, use `docker-compose.local.yml` instead.
+
+See [`docs/external/backend-deployment-guide.md`](../docs/external/backend-deployment-guide.md) for the full deployment reference.
 
 ## Security note
 
