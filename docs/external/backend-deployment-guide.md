@@ -102,3 +102,17 @@ Each signer installs the desktop app from GitHub Releases. It is not deployed by
 | Electrum server (mainnet, `ssl://`) | Syncing the wallet that pays broadcast fees |
 
 The app's **Trusted endpoint** mode uses `https://rpc.stratabtc.org` (ASM), `https://btc-rpc.stratabtc.org` (Bitcoin RPC) and `ssl://electrum.stratabtc.org:50002` (Electrum). If those are available on mainnet, signers only need to set the orchestrator URL.
+
+### Desktop release after the backend is deployed
+
+Once the backend is deployed and the production URLs are known, a new desktop release will be built with mainnet defaults, so signers do not have to configure anything by hand:
+
+| Default | Value |
+|---------|-------|
+| Bitcoin network | `bitcoin` (mainnet) |
+| Orchestrator URL | The deployed orchestrator, e.g. `https://<orchestrator-host>/api/v1` |
+| Trusted endpoints | Production ASM, Bitcoin RPC and Electrum URLs |
+| Connection mode | Trusted endpoint |
+| Magic bytes | Mainnet value, to be confirmed by Alpen |
+
+To prepare this release, infra needs to share the final public URLs of the orchestrator, ASM RPC, Bitcoin RPC and Electrum server.
