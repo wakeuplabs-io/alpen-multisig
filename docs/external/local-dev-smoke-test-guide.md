@@ -96,7 +96,7 @@ Before opening the app, confirm every service is up:
 ./scripts/local-stack.sh --status
 ```
 
-**What you should see** — every line healthy:
+**What you should see** — every line healthy, except `regtest-dev-api`:
 
 ```
   bitcoin              ✅ healthy   (:18443)
@@ -104,8 +104,11 @@ Before opening the app, confirm every service is up:
   asm                  ✅ healthy   (:8080)
   postgres             ✅ healthy   (:5432)
   orchestrator         ✅ healthy   (:3000)
-  regtest-dev-api      ✅ healthy   (:3001)
+  regtest-dev-api      ⚠️  running (endpoint failed)   (:3001)
 ```
+
+The `regtest-dev-api` warning is expected: the status check calls an endpoint that only accepts
+POST, so it reports a failure even when the service is up.
 
 If anything shows `🔄 starting`, wait a minute and run it again — the `asm` service can take a
 little while on first boot.
@@ -134,8 +137,8 @@ local test network you started — no configuration needed.
 > **Optional but recommended:** verify the download is authentic before running it. The release
 > includes `SHA256SUMS` and a signature — see [Verifying a Release](./verifying-releases.md).
 >
-> If the app ever can't reach the network, open **Settings → Node** and confirm the connection
-> mode is **Local** (the default).
+> If the app ever can't reach the network, click the network indicator in the header to open
+> **Node connection**, and confirm the mode is **Local** (the default).
 
 > **⚠️ Important — this walkthrough needs Mnemonic mode.** The **Mnemonic** option on the connect
 > screen is a **development-only** feature. It is **hidden** when you open the app the normal way
@@ -202,11 +205,13 @@ then broadcast.
 1. Click **Create proposal**.
 2. Choose the **Signer update** card.
 3. Enter a **title** (e.g. `Smoke test`).
-4. Paste this test public key and click **Add** — it should appear in the list:
+4. Paste this test Admin ID and click **Add** — it should appear in the list:
 
    ```
-   03dd6d7dbd51e832af4c8eba8a7bf08ae616054b3e2e2e0823a8167c4def1e427c
+   bcrt1q86edcefehpvevtaaqm8acjtxkakj04nska9c5y
    ```
+
+   The form takes an Admin ID (a P2WPKH address), not a public key.
 
 5. Click **Preview**, then on the review screen click **Sign**.
 
@@ -218,20 +223,20 @@ then broadcast.
 2. Repeat **Step 1**, but paste **Signer 2**'s phrase.
 3. Open the pending proposal and click **Sign**.
 
-**You should see:** the proposal reaches **2 of 2** — **Quorum reached** — and a **Broadcast**
+**You should see:** the proposal reaches **2 of 2** — **Quorum reached** — and a **Send**
 action appears.
 
-### Step 4 — Broadcast it
+### Step 4 — Send it
 
-Broadcasting needs a tiny amount of test coins for fees. You'll fund the wallet, then broadcast.
+Sending needs a tiny amount of test coins for fees. You'll fund the wallet, then send.
 
 > **Prefer buttons over the terminal?** Open **`faucet-ui/index.html`** (double‑click it, or
 > open the file in your browser) for a small page with **Send BTC** and **Mine Blocks** buttons —
 > it does the same as the `--fund` and `--mine` commands below, and also lists the test seed
 > phrases and their roles. Keep the local network running while you use it.
 
-1. Click **Broadcast**. The **Broadcast proposal** screen opens and shows an **Admin Wallet
-   funding address** (`bcrt1...`). **Copy it.**
+1. Click **Send**. The **Send proposal** screen opens. Under **Funding Source**, the **Admin wallet**
+   row shows its address (`bcrt1...`). **Copy it** with the copy button.
 2. In a **second terminal** (keep the app running), give that address test coins — replace
    `<ADDRESS>`:
 
@@ -242,8 +247,9 @@ Broadcasting needs a tiny amount of test coins for fees. You'll fund the wallet,
    Expected: it prints `TXID:`, `Block:`, and `Done.`
 3. Back in the app, open the **wallet panel**, click **Sync**, wait for it to finish, and close the
    panel.
-4. The **Confirm & Broadcast** button becomes enabled — click it.
-5. A progress view shows **Commit → Reveal → Enactment**. These steps wait for blocks, and on this
+4. The **Confirm & Send** button becomes enabled — click it.
+5. A progress view shows **Commit → Reveal → Sent**. Commit and reveal are sent together, then
+   the last step waits for a block and for the ASM to enact the change. These steps wait for blocks, and on this
    test network **you** create blocks. In your second terminal, mine a few (repeat as the steps
    advance):
 
@@ -275,16 +281,16 @@ was committed and revealed on your local network.
 |---|---|
 | `Cannot connect to the Docker daemon` | Start Docker (Docker Desktop on macOS; `sudo systemctl start docker` on Linux), then re‑check with `docker ps`. |
 | `asm submodule not populated` / `MISSING` | Run `git submodule update --init asm`. If it's a permission error, set up GitHub SSH access. |
-| **"port already in use"** on startup | Something else uses a needed port (`18443`, `60401`, `8080`, `3000`, `3001`, `5432`). Find it with `lsof -i :3000` (swap the port) and stop it — or clear a previous run with `./scripts/local-stack.sh --stop`. |
+| **"port already in use"** on startup | Something else uses a needed port (`18443`, `60401`, `8080`, `3000`, `3001`). Find it with `lsof -i :3000` (swap the port) and stop it — or clear a previous run with `./scripts/local-stack.sh --stop`. |
 | A service shows `🔄 starting` or `❌` | Wait a minute and re‑run `--status`. Still failing? View logs: `docker compose -f staging/docker-compose.local.yml logs <service>` (e.g. `asm`). |
 | AppImage won't start (Linux) | Make it executable: `chmod +x Strata.Multisig_*_amd64.AppImage`, then run `./Strata.Multisig_*_amd64.AppImage`. |
 | **Mnemonic** option missing on the connect screen | The app was launched from the apps menu / file manager. Close it and relaunch from a terminal with `ALLOW_DEV_MNEMONIC_SIGNING=1` (commands at the end of [section 4](#4-download-and-open-the-app)). |
 | macOS: *"app can't be opened"* | Right‑click the app → **Open** the first time to get past the security prompt. |
 | **Strata Administrator** never turns **Available** at login | The network needs a block: `./scripts/local-stack.sh --mine 1`, then retry the login. |
-| Wallet balance stays **0** after funding | Mine a block so the funding confirms (`--mine 1`), then click **Sync** again and wait. |
-| **Confirm & Broadcast** stays disabled | Make sure you funded the address shown on screen, then **Sync** in the wallet panel and wait for it to finish. |
-| Broadcast seems **stuck** on Commit or Reveal | Those steps wait for confirmations — mine more blocks: `./scripts/local-stack.sh --mine 1` (repeat). |
-| App can't reach the network | Open **Settings → Node** and confirm the mode is **Local**. Re‑check the stack with `./scripts/local-stack.sh --status`. |
+| Wallet balance stays **0** after funding | `--fund` already mines a block. Click **Sync** again and wait; if it is still 0, mine another block (`--mine 1`) and sync again. |
+| **Confirm & Send** stays disabled | Make sure you funded the address shown on screen, then **Sync** in the wallet panel and wait for it to finish. |
+| Sending seems **stuck** on Commit or Reveal | Those steps wait for confirmations — mine more blocks: `./scripts/local-stack.sh --mine 1` (repeat). |
+| App can't reach the network | Click the network indicator in the header to open **Node connection**, and confirm the mode is **Local**. Re‑check the stack with `./scripts/local-stack.sh --status`. |
 | Ledger: **"The Bitcoin app is open, but this network … needs the Bitcoin Test app"** | Local runs on a test network, so a Ledger must use the **Bitcoin Test** app (2.1.0 or later), not the Bitcoin app. Install it from Ledger Live after enabling **Settings → Experimental features → Developer mode**, open it on the device, and connect again. The Bitcoin app is for mainnet only. |
 | App won't open (Linux) — missing system library error | The app needs the WebKit/GTK system libraries. Install them (see below) and try again. |
 
@@ -315,10 +321,10 @@ asset for your system).
 - Signer 1: `multiply toss magic exclude crawl obey garden black apart room village neglect`
 - Signer 2: `multiply toss magic exclude crawl obey garden black apart room village absent`
 
-**Test public key (for the proposal):**
+**Test Admin ID (for the proposal):**
 
 ```
-03dd6d7dbd51e832af4c8eba8a7bf08ae616054b3e2e2e0823a8167c4def1e427c
+bcrt1q86edcefehpvevtaaqm8acjtxkakj04nska9c5y
 ```
 
 **Network commands (run from the repository root):**
