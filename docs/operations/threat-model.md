@@ -4,25 +4,39 @@
 
 ## Assets
 
-- Signer private keys (HW wallet, mnemonic dev path, operator key for broadcast)
-- Session bearer tokens (authority-scoped)
-- Proposal `action_hex` and collected signatures
+- Signer Admin ID keys (hardware wallet; software mnemonic on regtest/testnet/signet only)
+- Admin Wallet keys that pay broadcast fees (hardware wallet, BIP-86)
+- Per-broadcast envelope key (random, in memory only, never persisted)
+- Session bearer tokens (authority-scoped, in orchestrator memory)
+- Proposal `action_hex` and collected signatures (orchestrator database)
 
 ## Trust boundaries
 
 ```mermaid
 flowchart LR
+  HW[Hardware wallet]
   React[React webview]
   Tauri[Tauri Rust]
   Orch[Orchestrator]
+  DB[(Postgres)]
   BTC[Bitcoin RPC]
   ASM[ASM RPC]
+  ELEC[Electrum]
 
   React -->|IPC no secrets in prod| Tauri
-  Tauri -->|HTTPS| Orch
+  Tauri -->|USB / HID| HW
+  Tauri -->|HTTPS bearer token| Orch
   Tauri -->|RPC| BTC
+  Tauri -->|RPC| ASM
+  Tauri -->|SSL| ELEC
   Orch -->|RPC| ASM
+  Orch -->|RPC| BTC
+  Orch --> DB
 ```
+
+The desktop reads the ASM and Bitcoin directly, so a signer can check governance state and broadcast without
+trusting the orchestrator. Every endpoint is set by the signer's connection mode. Postgres is optional: without
+`DATABASE_URL` the orchestrator keeps proposals in memory.
 
 ## Top risks (Wave 2 mitigations)
 
@@ -38,10 +52,11 @@ flowchart LR
 
 ## Accepted risks
 
-- **Removed signer keeps offchain access until session expiry (#582).** A session bearer token is valid for up to 24 hours from sign-in, and membership is checked only at `/auth/verify`. A signer removed from the multisig during that window (or anyone holding a leaked token) can keep reading proposals and calling every write endpoint. The orchestrator is coordination only and does not verify governance signatures: it checks that `signer_pubkey` matches the session and stores `signature_hex` as given, so such a caller can open proposals, take a `seq_no`, or add an approval that makes a proposal look ready to broadcast. Mitigation: the ASM rejects signatures from non-members at enactment, so none of this can take effect onchain; the exposure is misleading coordination state, not unauthorized governance. Follow-up: re-check membership on write endpoints.
+- **Removed signer keeps offchain access until session expiry (#582).** A session bearer token is valid for up to 24 hours from sign-in, and membership is checked only at `/auth/verify`. A signer removed from the multisig during that window (or anyone holding a leaked token) can keep reading proposals and calling every write endpoint. The orchestrator is coordination only and does not verify governance signatures: on create and cancel it checks that `signer_pubkey` matches the session, and it stores `signature_hex` as given, so such a caller can open proposals, take a `seq_no`, or add an approval that makes a proposal look ready to broadcast. Mitigation: the ASM rejects signatures from non-members at enactment, so none of this can take effect onchain; the exposure is misleading coordination state, not unauthorized governance. Follow-up: re-check membership on write endpoints.
+
 
 ## Out of scope (Wave 3+)
 
-- Signed releases all platforms (P-011 full)
+- Signed releases all platforms (P-011 full). At handover the release workflow signs `SHA256SUMS` only if a PGP key is in the CI secrets, and the only published key is `release-keys/test-signer.asc`, a test key. macOS builds are signed ad-hoc and not notarized; the Windows `.exe` has no Authenticode signature. See [Release Signing](../external/release-signing.md).
 - Shared types codegen (P-043)
 - Event-sourced audit log (P-031)

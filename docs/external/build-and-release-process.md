@@ -13,8 +13,8 @@ This document describes the build, packaging, signing, and distribution process 
 | **Linux (Debian/Ubuntu)** | `.deb` | `dpkg -i` or double-click |
 | **Linux (RPM-based)** | `.rpm` | `rpm -i` or package manager |
 | **Linux (Universal)** | `.AppImage` | Double-click or `chmod +x` then run |
-| **macOS** | `.dmg` | Drag to Applications |
-| **Windows** | `.exe` | Double-click to launch (requires WebView2 runtime) |
+| **macOS (Apple Silicon)** | `.dmg` | Drag to Applications |
+| **Windows (x86_64)** | `desktop-app-x86_64-windows.exe` | Portable executable, no installer. Double-click to launch (requires WebView2 runtime) |
 
 ## System Requirements
 
@@ -29,9 +29,9 @@ This document describes the build, packaging, signing, and distribution process 
 The release pipeline is automated via GitHub Actions and triggered on version tags (`v*`). The pipeline:
 
 1. **Builds** the Tauri application from source on each target platform
-2. **Packages** the application into platform-specific installers
+2. **Packages** the application for each platform. Windows is cross-compiled on Linux and ships as a bare `.exe`
 3. **Generates** checksums (`SHA256SUMS`) for all artifacts
-4. **Signs** the checksums with authorized PGP keys
+4. **Signs** the checksums with the PGP key in the CI secrets. If the secret is not set, it publishes the checksums unsigned, with a warning
 5. **Publishes** reproducible build digests (`REPRODUCIBLE-DIGESTS.txt`)
 6. **Creates** a GitHub Release with all artifacts and verification files
 
@@ -39,9 +39,9 @@ The release pipeline is automated via GitHub Actions and triggered on version ta
 
 Each release includes:
 
-- Platform-specific installers (`.deb`, `.rpm`, `.AppImage`, `.dmg`, `.exe`)
+- Platform artifacts (`.deb`, `.rpm`, `.AppImage`, `.dmg`, `.exe`)
 - `SHA256SUMS` — SHA-256 checksums of all artifacts
-- `SHA256SUMS.<signer>.asc` — Detached PGP signature(s) from authorized signers
+- `SHA256SUMS.<signer>.asc` — Detached PGP signature, only when the signing secret is set
 - `REPRODUCIBLE-DIGESTS.txt` — SHA-256 digests of the binary and frontend bundle for reproducibility verification
 
 ## Reproducible Builds
@@ -54,13 +54,22 @@ The application supports reproducible builds at the binary and frontend level. A
 
 **What is not reproducible:**
 - Installer wrappers (`.deb`, `.rpm`, `.AppImage`) — wrapper metadata may not be deterministic
-- Signed/notarized macOS `.dmg` — signing and notarization are non-deterministic by design
+- The macOS `.dmg` — the signature is not deterministic; reproduce the unsigned `.app` payload instead
+- The Windows `.exe`
 
 See [Reproducible Builds](./reproducible-builds.md) for verification instructions.
 
 ## Release Signing
 
-All releases are signed using OpenPGP. The signing keys belong to individual Alpen Labs employees, and multiple signatures can be attached to each release.
+Releases are signed with OpenPGP: CI signs the `SHA256SUMS` manifest. The design calls for each signer to use their own key, and several signatures can be attached to one release.
+
+**State at handover:**
+
+- **PGP.** No real release key is set up. The only key in `release-keys/` is `test-signer.asc`, a test key. Until a real key is in the CI secrets, releases ship without a signature.
+- **macOS.** The app is signed ad-hoc and not notarized, because no Apple Developer ID is configured. Gatekeeper blocks the first launch; open it with right-click > Open.
+- **Windows.** The `.exe` has no Authenticode signature, so SmartScreen warns on first launch.
+
+**Before production:** real PGP release keys, an Apple Developer ID (signing and notarization), and an Authenticode certificate.
 
 See [Release Signing](./release-signing.md) for details on the signing approach and [Verifying Releases](./verifying-releases.md) for verification instructions.
 
@@ -86,11 +95,11 @@ chmod +x Strata.Multisig_*_amd64.AppImage
 
 ### macOS
 
-Open the `.dmg` file and drag the application to the Applications folder.
+Open the `.dmg` file and drag the application to the Applications folder. Because the app is not notarized, open it the first time with right-click > Open.
 
 ### Windows
 
-Double-click the `.exe` file to launch the application. The WebView2 runtime must be installed on the system.
+There is no installer. Double-click the `.exe` file to launch the application; SmartScreen warns because the file is not signed. The WebView2 runtime must be installed on the system.
 
 ## Verification
 
