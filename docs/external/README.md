@@ -4,6 +4,12 @@ This directory contains client-facing deliverables for the Strata Multisig appli
 
 ## Document Index
 
+### Handoff
+
+| Document | Description | PRD Reference |
+|----------|-------------|---------------|
+| [Handoff](./handoff.md) | State at v0.4.1, scope and limitations, deployment, release signing, security posture, ownership to transfer, and the status of every document | — |
+
 ### Getting Started
 
 | Document | Description | PRD Reference |
@@ -45,7 +51,7 @@ All external documents follow these principles:
 1. **PRD Traceability** — Each document references the specific PRD requirement or proposal deliverable it satisfies
 2. **Client-Focused** — Written for a technical audience at Alpen Labs
 3. **Self-Contained** — Each document can be read independently without requiring access to internal development documentation
-4. **Current Scope** — Documentation reflects the current implementation status. Some features (e.g., Alpen Administrator VK update enactment detection) are planned for later phases — see [Architecture Overview](./architecture-overview.md) limitations and open items described there.
+4. **Current Scope** — Documentation reflects the current implementation status. Known gaps between these documents and the code are listed in the [Handoff](./handoff.md#9-documentation-status).
 5. **No Internal References** — No references to internal development phases, tracking codes, or working documents
 
 ## Quick Start
