@@ -54,7 +54,7 @@ What each variable is for:
 - **`BITCOIN_NETWORK`**: the chain the orchestrator works on (`bitcoin` = mainnet). It is part of the message signers sign, so a wrong value makes every signature check fail. The default is `regtest`, so it must be set.
 - **`SERVER_HOST`**: the address the HTTP API listens on. The default is `127.0.0.1`, which only accepts connections from the same machine, so set `0.0.0.0` for the API to be reachable from your proxy or load balancer.
 - **`SERVER_PORT`**: the port the HTTP API listens on (`3000` by default).
-- **`PROPOSAL_EXPIRY_DAYS`**: days a proposal stays open. If it is not broadcast within this window it moves to Expired.
+- **`PROPOSAL_EXPIRY_DAYS`**: days a proposal can stay `pending`. If it does not reach approval within this window it moves to Expired. Approved proposals do not expire.
 - **`AUTH_CHALLENGE_TTL_MS`**: how long a sign-in challenge is valid (2 minutes by default). The signer must sign it with their wallet within this time.
 - **`AUTH_SESSION_TTL_MS`**: how long a signer stays signed in (24 hours by default) before having to sign in again.
 - **`RUST_LOG`**: log verbosity (`info`, `debug`, …). Logs go to stdout.
@@ -92,7 +92,7 @@ Not deployed as part of this backend. The existing node must have these `bitcoin
 
 ## Desktop app (not deployed)
 
-Each signer installs the desktop app from GitHub Releases. It is not deployed by infra, but it connects to these endpoints, which must be reachable from signers' machines. Each signer sets them in **Settings > Node**:
+Each signer installs the desktop app from GitHub Releases. It is not deployed by infra, but it connects to these endpoints, which must be reachable from signers' machines. Each signer picks a connection mode in the app's node connection dialog:
 
 | Endpoint | Used for |
 |----------|----------|
@@ -101,7 +101,7 @@ Each signer installs the desktop app from GitHub Releases. It is not deployed by
 | Bitcoin Core RPC (mainnet) | Broadcasting transactions and estimating fees. Signers enter the RPC credentials in the app |
 | Electrum server (mainnet, `ssl://`) | Syncing the wallet that pays broadcast fees |
 
-The app's **Trusted endpoint** mode uses `https://rpc.stratabtc.org` (ASM), `https://btc-rpc.stratabtc.org` (Bitcoin RPC) and `ssl://electrum.stratabtc.org:50002` (Electrum). If those are available on mainnet, signers only need to set the orchestrator URL.
+The app's **Trusted endpoint** mode uses `https://rpc.stratabtc.org` (ASM), `https://btc-rpc.stratabtc.org` (Bitcoin RPC) and `ssl://electrum.stratabtc.org:50002` (Electrum). In Trusted and Custom modes the orchestrator URL is fixed when the app is built (`VITE_ORCHESTRATOR_BASE_URL`); only Local mode lets a signer change it. That is why the release below must carry the production orchestrator URL.
 
 ### Desktop release after the backend is deployed
 
