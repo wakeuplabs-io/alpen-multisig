@@ -6,7 +6,7 @@ The Strata Multisig application is a cross-platform desktop tool that enables au
 
 ![Architecture: keys stay with the signer; Bitcoin and the ASM decide what is valid](./assets/architecture.svg)
 
-Source: [`assets/architecture.excalidraw`](./assets/architecture.excalidraw). Open it at [excalidraw.com](https://excalidraw.com), edit it, then export the SVG again.
+Diagram source: [`assets/architecture.excalidraw`](./assets/architecture.excalidraw).
 
 ## Governance Model — Five Authorities
 
@@ -64,7 +64,7 @@ A proposal has two independent states. `status` is where it sits in its lifecycl
 
 ![Proposal lifecycle: a proposal ends in one of four states; only Enacted changes governance](./assets/proposal-lifecycle.svg)
 
-Source: [`assets/proposal-lifecycle.excalidraw`](./assets/proposal-lifecycle.excalidraw).
+Diagram source: [`assets/proposal-lifecycle.excalidraw`](./assets/proposal-lifecycle.excalidraw).
 
 **State Reference:**
 

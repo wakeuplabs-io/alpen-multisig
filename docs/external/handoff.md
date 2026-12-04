@@ -40,7 +40,7 @@ Signing happens on each signer's desktop, with keys on a hardware wallet. The ba
 
 ![System overview: signer desktops sign and broadcast; the backend only coordinates](./assets/system-overview.svg)
 
-Source: [`assets/system-overview.excalidraw`](./assets/system-overview.excalidraw). Open it at [excalidraw.com](https://excalidraw.com), edit it, then export the SVG again.
+Diagram source: [`assets/system-overview.excalidraw`](./assets/system-overview.excalidraw).
 
 | Path | What it is |
 |------|------------|
