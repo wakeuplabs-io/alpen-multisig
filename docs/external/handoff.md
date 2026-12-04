@@ -52,7 +52,7 @@ Source: [`assets/system-overview.excalidraw`](./assets/system-overview.excalidra
 | `desktop-app/e2e-webdriver/` | WebDriver tests that run against the real Tauri binary |
 | `release-keys/`, `scripts/` | Public release keys, local-stack scripts and reproducible-build verification |
 
-Alpen/Strata crates are not on crates.io. They are git dependencies pinned in the root `Cargo.toml` under `[workspace.dependencies]`; [ADR-001](../architecture/adrs/001-alpen-crate-dependencies.md) gives the upgrade procedure. Exception: `e2e-tests/Cargo.toml` still pins its own git dependencies inline.
+Alpen/Strata crates are not on crates.io. They are git dependencies pinned in the root `Cargo.toml` under `[workspace.dependencies]`; [Alpen Protocol Dependencies and Upgrades](./alpen-protocol-dependencies.md) gives the upgrade procedure. Exception: `e2e-tests/Cargo.toml` still pins its own git dependencies inline.
 
 ## 4. Getting started
 
@@ -132,7 +132,7 @@ Pushing a `v*` tag runs `.github/workflows/release.yml`. It checks the version, 
 | macOS signing | Ad-hoc only and not notarized. Needs an Apple Developer ID from Alpen. | [Platform code signing requirements](../operations/platform-code-signing-requirements.md) |
 | Windows signing | None. Needs an Authenticode certificate from Alpen. | same |
 
-To add a real release signer, the employee generates a key and commits `release-keys/<signer>.asc` through a PR. Then the CI secrets are set to that key.
+To add a real release signer, the signer generates a key and commits `release-keys/<signer>.asc` through a PR. Then the CI secrets are set to that key.
 
 ## 7. Security posture
 
@@ -164,30 +164,7 @@ These items need an owner on the receiving side. Owners and dates are still to b
 - [ ] Final public URLs (orchestrator, ASM RPC, Bitcoin RPC, Electrum) and the mainnet magic bytes, needed for the mainnet-default desktop release.
 - [ ] Alpen crate pins in the root `Cargo.toml`: an owner for future upgrades.
 
-## 9. Documentation status
-
-Each document below was checked against the v0.4.1 code on 2026-12-04. **Outdated** means the document gives wrong instructions or facts. **Minor drift** means it is mostly correct with small gaps. Where a document disagrees with the code, the code is the reference.
-
-| Document | Status | Main gaps |
-|----------|--------|-----------|
-| [Local Dev Smoke Test Guide](./local-dev-smoke-test-guide.md) | Up to date | Updated 2026-12-04. |
-| [`scripts/README.md`](../../scripts/README.md) | Up to date | Updated 2026-12-04. |
-| [Hardware Wallet Matrix](./hardware-wallet-matrix.md) | Outdated | The signing key is BIP-84 (`m/84'/…/73'/0/0`), not BIP-86, and devices sign a readable message with `signMessage`. Trezor Safe 5 and Safe 7 are missing. |
-| [API Reference](./api-reference.md) | Outdated | 7 of the 15 endpoints are missing. The error format, authority names, response fields and `/ready` behaviour differ from the code. |
-| [Architecture Overview](./architecture-overview.md) | Outdated | The proposal state diagram uses states that do not exist, and `superseded` is missing. The API table is incomplete. |
-| [Runbook](../operations/runbook.md) | Outdated | Health paths lack `/api/v1`. `BITCOIN_NETWORK` and other variables are missing. It describes a derived envelope key and a reset endpoint that no longer exist. |
-| [Integration Test Report](./integration-test-report.md) | Outdated | It claims hardware wallet emulators in CI and end-to-end flows on every PR; WebDriver runs only on manual dispatch. Test counts are stale. Alpen Admin VK update enactment detection is listed as pending but is implemented. |
-| [Research Assessment](./research-assessment.md) | Outdated | It describes per-request session keys, raw ECDSA signing, BIP-86 and the sighash format from before ASM v0.5. |
-| [Security Review Summary](./security-review-summary.md) | Outdated | Same as Research Assessment. It also calls releases "signed" without noting that PGP signing is optional and macOS signing is ad-hoc. |
-| [Proposal lifecycle states](./proposal-lifecycle-states.md) | Minor drift | A target becomes `canceled` when the cancel is enacted on the ASM, not when it reaches quorum. The Send button rules for stale claims are missing. |
-| [Backend Deployment Guide](./backend-deployment-guide.md) | Minor drift | Only `pending` proposals expire. In Trusted mode a signer cannot change the orchestrator URL. |
-| [Verifying What You Sign](./verifying-what-you-sign.md) | Minor drift | The format is correct, but it cites the old ASM pin (`e0461f8`). |
-| [ASM pin bump reset](../operations/asm-pin-bump-reset.md) | Minor drift | Its SQL updates `proposal_status`; the column is `status`. |
-| [ADR-001](../architecture/adrs/001-alpen-crate-dependencies.md) | Minor drift | `e2e-tests` does not use the central pins, and the `regtest-dev-api` workspace member is missing. |
-| [Build and Release Process](./build-and-release-process.md), [Verifying a Release](./verifying-releases.md), [Release Signing](./release-signing.md), [Reproducible Builds](./reproducible-builds.md), [`release-keys/README.md`](../../release-keys/README.md) | Minor drift | They present `test-signer.asc` as an employee key. They describe the `.dmg` as notarized and the `.exe` as an installer. |
-| [Threat model](../operations/threat-model.md) | Minor drift | It still lists the retired operator key, and the trust boundaries miss the desktop's direct ASM and Electrum connections. |
-
-## 10. Useful links
+## 9. Useful links
 
 | Document | What it covers |
 |----------|----------------|
@@ -197,10 +174,9 @@ Each document below was checked against the v0.4.1 code on 2026-12-04. **Outdate
 | [Backend Deployment Guide](./backend-deployment-guide.md) | Deploying the orchestrator and its environment variables |
 | [Runbook](../operations/runbook.md) | Day-to-day operation and common incidents |
 | [ASM pin bump reset](../operations/asm-pin-bump-reset.md) | What to do when the ASM version changes |
-| [ADR-001](../architecture/adrs/001-alpen-crate-dependencies.md) | Alpen crate dependency strategy and upgrades |
+| [Alpen Protocol Dependencies and Upgrades](./alpen-protocol-dependencies.md) | Alpen crates, version pins and upgrading the ASM |
 | [Local Dev Smoke Test Guide](./local-dev-smoke-test-guide.md) | Running the full local stack, end to end |
 | [Hardware Wallet Matrix](./hardware-wallet-matrix.md) | Supported devices and their limits |
 | [Verifying What You Sign](./verifying-what-you-sign.md) | What signers check on the device before signing |
 | [Build and Release Process](./build-and-release-process.md) | The release pipeline and its artifacts |
 | [Verifying a Release](./verifying-releases.md) | How signers check a downloaded release |
-| [Threat model](../operations/threat-model.md) | Assets, trust boundaries and accepted risks |
